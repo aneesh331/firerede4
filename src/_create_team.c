@@ -110,13 +110,13 @@ static const struct Move *GenerateMove(const struct Pkmn *pkmn, u16 *moveset)
     do {move = GetRandomMove(pkmn);}
     while (CheckForDuplicateMoves(move->name, moveset) == 1);
     // make damaging moves more likely to appear
-    if (move->strong != 2) move_factor += 2;
+    if (move->strong != 2) move_factor += 4;
     // make strong damaging moves the most likely to appear
-    if (move->strong == 0) move_factor += 2;
+    if (move->strong == 0) move_factor += 4;
     // make STAB moves more likely to appear
-    if (move->type != pkmn->type_1 && move->type != pkmn->type_2) move_factor += 2;
+    if (move->type != pkmn->type_1 && move->type != pkmn->type_2) move_factor += 4;
     // make lvlup moves more likely to appear
-    if (move->lvlup == 0) move_factor += 4;
+    if (move->lvlup == 0) move_factor += 8;
     if (Random() % move_factor != 0) move = GenerateMove(pkmn, moveset);
     return move;
 }
@@ -142,7 +142,7 @@ void GenerateTeam(void)
     for (i = 0; i < 6; i++)
     {
         movesets[i] = GenerateMoveset(team[i]);
-        CreateMonWithNature(&gPlayerParty[i], team[i]->species, 55, USE_RANDOM_IVS, Random() % NUM_NATURES);
+        CreateMonWithNature(&gPlayerParty[i], team[i]->species, 60, USE_RANDOM_IVS, Random() % NUM_NATURES);
         if (team[i]->species == SPECIES_DITTO)
         {
             free(movesets[i]);
@@ -166,25 +166,17 @@ void GenerateItems(void)
     u8 i;
     ClearBag();
     AddBagItem(ITEM_POTION, 15);
-    AddBagItem(ITEM_SUPER_POTION, 12);
+    AddBagItem(ITEM_SUPER_POTION, 15);
     AddBagItem(ITEM_HYPER_POTION, 10);
-    AddBagItem(ITEM_MAX_POTION, 3);
-    AddBagItem(ITEM_FULL_RESTORE, 2);
-    AddBagItem(ITEM_ETHER, 1);
-    AddBagItem(ITEM_ELIXIR, 1);
+    AddBagItem(ITEM_FULL_RESTORE, 3);
+    AddBagItem(ITEM_ETHER, 2);
+    AddBagItem(ITEM_ELIXIR, 2);
     AddBagItem(ITEM_FULL_HEAL, 5);
     // 2 random stat boost items
     AddBagItem(Random() % 7 + 73, 1);
     AddBagItem(Random() % 7 + 73, 1);
-    // 1-4 PPUps random
-    random = Random() % 3 + 1;
-    AddBagItem(ITEM_PP_UP, random);
-    // 0.25 chance to get PP max
-    random = Random() % 3;
-    if (random == 0) AddBagItem(ITEM_PP_MAX, 1);
-    // 2-5 random held items
-    random = Random() % 4 + 2;
-    for (i = 0; i < random; i++)
+    // 5 random held items
+    for (i = 0; i < 5; i++)
     {
         random16 = Random() % 47 + 179;
         if (random16 == ITEM_EXP_SHARE || random16 == ITEM_SOOTHE_BELL || random16 == ITEM_AMULET_COIN || random16 == ITEM_EVERSTONE || random16 == ITEM_LUCKY_EGG || random16 == ITEM_SMOKE_BALL)
@@ -194,9 +186,9 @@ void GenerateItems(void)
         }
         AddBagItem(random16, 1);
     }
-    // 10 random tms
+    // 15 random tms
     AddBagItem(ITEM_TM_CASE, 1);
-    for (i = 0; i < 10; i++)
+    for (i = 0; i < 15; i++)
     {
         random16 = Random() % 50 + 289;
         AddBagItem(random16, 1);
@@ -206,12 +198,11 @@ void GenerateItems(void)
 void RefreshItems(void)
 {
     while (BagGetQuantityByItemId(ITEM_POTION) < 15) AddBagItem(ITEM_POTION, 1);
-    while (BagGetQuantityByItemId(ITEM_SUPER_POTION) < 12) AddBagItem(ITEM_SUPER_POTION, 1);
+    while (BagGetQuantityByItemId(ITEM_SUPER_POTION) < 15) AddBagItem(ITEM_SUPER_POTION, 1);
     while (BagGetQuantityByItemId(ITEM_HYPER_POTION) < 10) AddBagItem(ITEM_HYPER_POTION, 1);
-    while (BagGetQuantityByItemId(ITEM_MAX_POTION) < 3) AddBagItem(ITEM_MAX_POTION, 1);
-    while (BagGetQuantityByItemId(ITEM_FULL_RESTORE) < 2) AddBagItem(ITEM_FULL_RESTORE, 1);
-    while (BagGetQuantityByItemId(ITEM_ETHER) < 1) AddBagItem(ITEM_ETHER, 1);
-    while (BagGetQuantityByItemId(ITEM_ELIXIR) < 1) AddBagItem(ITEM_ELIXIR, 1);
+    while (BagGetQuantityByItemId(ITEM_FULL_RESTORE) < 5) AddBagItem(ITEM_FULL_RESTORE, 1);
+    while (BagGetQuantityByItemId(ITEM_ETHER) < 2) AddBagItem(ITEM_ETHER, 1);
+    while (BagGetQuantityByItemId(ITEM_ELIXIR) < 2) AddBagItem(ITEM_ELIXIR, 1);
     while (BagGetQuantityByItemId(ITEM_FULL_HEAL) < 5) AddBagItem(ITEM_FULL_HEAL, 1);
     while (BagGetQuantityByItemId(73) + BagGetQuantityByItemId(74) + BagGetQuantityByItemId(75) + 
     BagGetQuantityByItemId(76) + BagGetQuantityByItemId(77) + BagGetQuantityByItemId(78) + BagGetQuantityByItemId(79) < 2)
